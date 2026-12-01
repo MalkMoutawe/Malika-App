@@ -1,12 +1,12 @@
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:malika/features/authentication/data/auth_api.dart';
+import 'package:malika/features/authentication/data/repositories/auth_repository.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit() : super(AuthInitial());
+  AuthCubit(this.authRepository) : super(AuthInitial());
 
-  final AuthApi authApi = AuthApi();
+  final AuthRepository authRepository;
 
   String accessToken = '';
 
@@ -14,8 +14,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthLoading());
 
     try {
-      final data = await authApi.login(email, password);
-
+      final data = await authRepository.login(email, password);
       accessToken = (data['accessToken'] ?? '').toString();
 
       if (accessToken.isEmpty) {
@@ -29,22 +28,11 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> register(
-    String firstName,
-    String lastName,
-    String email,
-    String password,
-  ) async {
+  Future<void> register(String firstName, String lastName, String email, String password) async {
     emit(AuthLoading());
 
     try {
-      await authApi.register(
-        firstName,
-        lastName,
-        email,
-        password,
-      );
-
+      await authRepository.register(firstName, lastName, email, password);
       emit(RegisterSuccess());
     } catch (e) {
       emit(AuthError(_cleanError(e)));
@@ -55,7 +43,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(VerifyLoading());
 
     try {
-      await authApi.verifyEmail(email, otp);
+      await authRepository.verifyEmail(email, otp);
       emit(VerifySuccess());
     } catch (e) {
       emit(AuthError(_cleanError(e)));
@@ -66,7 +54,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(ResendOtpLoading());
 
     try {
-      await authApi.resendOtp(email);
+      await authRepository.resendOtp(email);
       emit(ResendOtpSuccess());
     } catch (e) {
       emit(AuthError(_cleanError(e)));
